@@ -1,10 +1,10 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { AppProvider } from './context/AppContext'
-import AppLayout from './components/layout/AppLayout'
+import { AppProvider } from './contexts/AppContext'
+import AppLayout from './components/AppLayout'
 import Dashboard from './pages/Dashboard'
 import IdeaDetail from './pages/IdeaDetail'
-import Preview from './pages/Preview'
+import CreateIdea from './pages/CreateIdea'
 
 function App() {
   return (
@@ -13,7 +13,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/idea/:id" element={<IdeaDetail />} />
-          <Route path="/preview/:id" element={<Preview />} />
+          <Route path="/create" element={<CreateIdea />} />
         </Routes>
       </AppLayout>
     </AppProvider>

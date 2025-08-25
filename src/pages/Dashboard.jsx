@@ -1,161 +1,175 @@
-import React, { useState } from 'react'
-import { Plus, TrendingUp, Users, Lightbulb } from 'lucide-react'
-import { motion } from 'framer-motion'
-import Button from '../components/ui/Button'
-import Card from '../components/ui/Card'
-import IdeaCard from '../components/ideas/IdeaCard'
-import CreateIdeaForm from '../components/ideas/CreateIdeaForm'
-import { useApp } from '../context/AppContext'
+import React from 'react'
+import { Link } from 'react-router-dom'
+import { Plus, TrendingUp, Users } from 'lucide-react'
+import { useApp } from '../contexts/AppContext'
+import Card from '../components/Card'
+import VotingButton from '../components/VotingButton'
+import Button from '../components/Button'
 
 export default function Dashboard() {
-  const { ideas, user } = useApp()
-  const [showCreateForm, setShowCreateForm] = useState(false)
+  const { state } = useApp()
+  const { ideas, user } = state
 
-  // Calculate stats
-  const totalVotes = ideas.reduce((sum, idea) => sum + idea.votes.up + idea.votes.down, 0)
-  const totalFeatures = ideas.reduce((sum, idea) => sum + (idea.features?.length || 0), 0)
-  const avgScore = ideas.length > 0 
-    ? ideas.reduce((sum, idea) => sum + (idea.votes.up - idea.votes.down), 0) / ideas.length 
-    : 0
+  // Calculate vote counts for ideas
+  const getVoteCounts = (votes) => {
+    const upVotes = votes.filter(vote => vote.voteType === 'up').length
+    const downVotes = votes.filter(vote => vote.voteType === 'down').length
+    return { upVotes, downVotes, total: upVotes - downVotes }
+  }
 
-  const sortedIdeas = [...ideas].sort((a, b) => {
-    const scoreA = a.votes.up - a.votes.down
-    const scoreB = b.votes.up - b.votes.down
-    return scoreB - scoreA
-  })
+  // Sort ideas by vote score
+  const sortedIdeas = ideas
+    .map(idea => ({
+      ...idea,
+      voteCounts: getVoteCounts(idea.votes)
+    }))
+    .sort((a, b) => b.voteCounts.total - a.voteCounts.total)
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-text-primary mb-2">
-            Welcome back, {user.username}! 👋
-          </h1>
-          <p className="text-text-secondary">
-            Transform your ideas into interactive previews and get instant validation.
-          </p>
-        </div>
-        
-        <Button 
-          onClick={() => setShowCreateForm(true)}
-          className="shrink-0"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          New Idea
-        </Button>
+      <div className="text-center space-y-4">
+        <h1 className="display">Transform Ideas into Reality</h1>
+        <p className="body text-text-secondary max-w-2xl mx-auto">
+          Share your ideas, get community feedback, and generate AI-powered previews 
+          to validate your concepts before building.
+        </p>
+        <Link to="/create">
+          <Button size="lg" className="mt-4">
+            <Plus className="h-5 w-5 mr-2" />
+            Create New Idea
+          </Button>
+        </Link>
       </div>
 
-      {/* Stats Cards */}
+      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card>
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mr-4">
-                <Lightbulb className="w-6 h-6 text-primary" />
+        <Card>
+          <Card.Content className="p-6">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-primary/20 rounded-lg">
+                <TrendingUp className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-text-secondary">Total Ideas</p>
                 <p className="text-2xl font-bold text-text-primary">{ideas.length}</p>
+                <p className="text-sm text-text-secondary">Total Ideas</p>
               </div>
             </div>
-          </Card>
-        </motion.div>
+          </Card.Content>
+        </Card>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card>
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-accent/20 rounded-lg flex items-center justify-center mr-4">
-                <Users className="w-6 h-6 text-accent" />
+        <Card>
+          <Card.Content className="p-6">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-accent/20 rounded-lg">
+                <Users className="h-6 w-6 text-accent" />
               </div>
               <div>
-                <p className="text-sm text-text-secondary">Total Votes</p>
-                <p className="text-2xl font-bold text-text-primary">{totalVotes}</p>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <Card>
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mr-4">
-                <TrendingUp className="w-6 h-6 text-green-400" />
-              </div>
-              <div>
-                <p className="text-sm text-text-secondary">Avg. Score</p>
                 <p className="text-2xl font-bold text-text-primary">
-                  {avgScore > 0 ? '+' : ''}{avgScore.toFixed(1)}
+                  {ideas.reduce((acc, idea) => acc + idea.votes.length, 0)}
                 </p>
+                <p className="text-sm text-text-secondary">Total Votes</p>
               </div>
             </div>
-          </Card>
-        </motion.div>
-      </div>
+          </Card.Content>
+        </Card>
 
-      {/* Create Idea Form */}
-      {showCreateForm && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-        >
-          <CreateIdeaForm onClose={() => setShowCreateForm(false)} />
-        </motion.div>
-      )}
+        <Card>
+          <Card.Content className="p-6">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-purple-500/20 rounded-lg">
+                <Plus className="h-6 w-6 text-purple-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-text-primary">
+                  {sortedIdeas.filter(idea => idea.voteCounts.total > 0).length}
+                </p>
+                <p className="text-sm text-text-secondary">Popular Ideas</p>
+              </div>
+            </div>
+          </Card.Content>
+        </Card>
+      </div>
 
       {/* Ideas List */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-semibold text-text-primary">
-            Your Ideas
-          </h2>
-          <p className="text-sm text-text-secondary">
-            Sorted by popularity ({sortedIdeas.length} total)
-          </p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="h2">Your Ideas</h2>
+          <Link to="/create">
+            <Button variant="secondary">
+              <Plus className="h-4 w-4 mr-2" />
+              New Idea
+            </Button>
+          </Link>
         </div>
 
         {sortedIdeas.length === 0 ? (
           <Card>
-            <div className="text-center py-12">
-              <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-4">
-                <Lightbulb className="w-8 h-8 text-text-secondary" />
+            <Card.Content className="p-12 text-center">
+              <div className="space-y-4">
+                <div className="mx-auto w-24 h-24 bg-surface rounded-full flex items-center justify-center">
+                  <Plus className="h-12 w-12 text-text-secondary" />
+                </div>
+                <h3 className="h2">No ideas yet</h3>
+                <p className="text-text-secondary">
+                  Start by creating your first idea to get community feedback and generate AI previews.
+                </p>
+                <Link to="/create">
+                  <Button>Create Your First Idea</Button>
+                </Link>
               </div>
-              <h3 className="text-lg font-semibold text-text-primary mb-2">
-                No ideas yet
-              </h3>
-              <p className="text-text-secondary mb-6">
-                Create your first idea to get started with validation and AI previews.
-              </p>
-              <Button onClick={() => setShowCreateForm(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Create Your First Idea
-              </Button>
-            </div>
+            </Card.Content>
           </Card>
         ) : (
-          <div className="space-y-4">
-            {sortedIdeas.map((idea, index) => (
-              <motion.div
-                key={idea.ideaId}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <IdeaCard idea={idea} />
-              </motion.div>
+          <div className="grid gap-6">
+            {sortedIdeas.map((idea) => (
+              <Card key={idea.ideaId} variant="interactive">
+                <Link to={`/idea/${idea.ideaId}`}>
+                  <Card.Content className="p-6">
+                    <div className="flex items-start space-x-4">
+                      <div className="flex flex-col items-center space-y-1">
+                        <VotingButton 
+                          variant="up" 
+                          count={idea.voteCounts.upVotes}
+                        />
+                        <VotingButton 
+                          variant="down" 
+                          count={idea.voteCounts.downVotes}
+                        />
+                      </div>
+                      
+                      <div className="flex-1 space-y-3">
+                        <div>
+                          <h3 className="h2 text-text-primary">{idea.title}</h3>
+                          <p className="text-text-secondary mt-2 line-clamp-3">
+                            {idea.description}
+                          </p>
+                        </div>
+                        
+                        <div className="flex items-center space-x-4 text-sm text-text-secondary">
+                          <span>
+                            {new Date(idea.createdAt).toLocaleDateString()}
+                          </span>
+                          <span>•</span>
+                          <span>{idea.votes.length} votes</span>
+                          <span>•</span>
+                          <span 
+                            className={
+                              idea.voteCounts.total > 0 
+                                ? 'text-accent' 
+                                : idea.voteCounts.total < 0 
+                                ? 'text-red-400' 
+                                : 'text-text-secondary'
+                            }
+                          >
+                            Score: {idea.voteCounts.total > 0 ? '+' : ''}{idea.voteCounts.total}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Card.Content>
+                </Link>
+              </Card>
             ))}
           </div>
         )}

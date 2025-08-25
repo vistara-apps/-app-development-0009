@@ -2,42 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: hsl(220, 20%, 15%);
-  --accent: hsl(170, 100%, 40%);
-  --primary: hsl(220, 100%, 50%);
-  --surface: hsl(220, 20%, 20%);
-  --text-primary: hsl(220, 10%, 95%);
-  --text-secondary: hsl(220, 10%, 75%);
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-bg text-text-primary font-sans antialiased;
+  }
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: hsl(220, 20%, 20%);
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(220, 10%, 40%);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(220, 10%, 50%);
+@layer components {
+  .h1 {
+    @apply text-3xl font-semibold;
+  }
+  
+  .h2 {
+    @apply text-2xl font-semibold;
+  }
+  
+  .body {
+    @apply text-base font-normal leading-7;
+  }
+  
+  .display {
+    @apply text-5xl font-bold;
+  }
 }
